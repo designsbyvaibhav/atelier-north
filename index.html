@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier North — Architecture & Interiors, Copenhagen</title>
+  <meta name="description" content="Atelier North is an independent architecture and interior design studio in Copenhagen, working across residential, cultural, hospitality and adaptive reuse projects." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Urbanist:wght@300;400&display=swap" rel="stylesheet" />
+  <!-- linked here, not imported in main.js: the JS import applies it after first paint, so the menu flashed open -->
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <!-- Menu panel: sits above the page, slides down and pushes .page -->
+  <nav id="menu" class="menu" aria-label="Main" inert>
+    <div class="menu__inner">
+      <ul class="menu__links">
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#studio">Studio</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#journal">Journal</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="menu__info">
+        <address>Atelier North ApS, Strandgade 27<br />1401 Copenhagen K, Denmark</address>
+        <p><a href="mailto:studio@ateliernorth.dk">studio@ateliernorth.dk</a><br /><a href="tel:+4512345678">+45 12 34 56 78</a></p>
+        <p><a href="#">Instagram</a> · <a href="#">LinkedIn</a></p>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Outside .page so it stays fixed while the page is pushed down. Colour from --btn (set in main.js). -->
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <div class="page">
+    <!-- Part of the page (pushed down with it by the menu) but sticky, so it stays on screen through every section -->
+    <header class="header">
+      <p class="label header__left">Copenhagen, DK</p>
+      <a href="/" class="logo" aria-label="Atelier North, home">Atelier North</a>
+    </header>
+    <!-- Scroll scene: the stage (photo + project row) sticks; the text scrolls up natively, then sticks centred -->
+    <div class="intro">
+      <div class="intro__stage">
+        <figure class="hero__media">
+          <img src="./Assets/hero.webp" alt="Two-storey house with dark timber cladding, full-height glazing and a lawn garden under a large tree" fetchpriority="high" />
+        </figure>
+        <!-- Slides in from the right after the statement, then leaves left together with it (main.js) -->
+        <ul class="work" aria-label="Selected work">
+          <li><figure class="work__item">
+            <img class="work__img" src="./Assets/projects/strandvejen-house.webp" alt="Strandvejen House: Timber-clad family house with a deep roof overhang (stock placeholder)" loading="lazy" />
+            <figcaption class="work__cap"><span>Strandvejen House <span class="work__year">2025</span></span><span>Residential</span></figcaption>
+          </figure></li>
+          <li><figure class="work__item">
+            <img class="work__img" src="./Assets/projects/kalkvaerket.webp" alt="Kalkværket: Former industrial hall converted into an open studio (stock placeholder)" loading="lazy" />
+            <figcaption class="work__cap"><span>Kalkværket <span class="work__year">2024</span></span><span>Adaptive reuse</span></figcaption>
+          </figure></li>
+          <li><figure class="work__item">
+            <img class="work__img" src="./Assets/projects/hotel-havn.webp" alt="Hotel Havn: Hotel room with timber floors and tall windows onto trees (stock placeholder)" loading="lazy" />
+            <figcaption class="work__cap"><span>Hotel Havn <span class="work__year">2026</span></span><span>Hospitality</span></figcaption>
+          </figure></li>
+          <li><figure class="work__item">
+            <img class="work__img" src="./Assets/projects/ribe-art-hall.webp" alt="Ribe Art Hall: Angular white art hall with a glazed entrance (stock placeholder)" loading="lazy" />
+            <figcaption class="work__cap"><span>Ribe Art Hall <span class="work__year">2023</span></span><span>Cultural</span></figcaption>
+          </figure></li>
+          <li><figure class="work__item">
+            <img class="work__img" src="./Assets/projects/mon-summer-house.webp" alt="Møn Summer House: White rendered summer house with a garden path (stock placeholder)" loading="lazy" />
+            <figcaption class="work__cap"><span>Møn Summer House <span class="work__year">2024</span></span><span>Residential</span></figcaption>
+          </figure></li>
+        </ul>
+      </div>
+
+      <main class="intro__text">
+        <h1 class="hero__title"><span class="fade">Architecture for</span><br /><span class="fade">the way</span> <span class="we">we</span> <span class="fade">live.</span></h1>
+        <p class="statement">we are a Copenhagen studio shaping homes, hotels and old buildings around northern light.</p>
+      </main>
+    </div>
+
+    <!-- Sits under the intro's last screen (negative margin) so the projects slide off and reveal it -->
+    <section class="studio" aria-labelledby="studio-line">
+      <div class="studio__stage"><h2 id="studio-line" class="studio__line">We start with what is already there.</h2></div>
+      <ul class="team" aria-label="Team">
+        <li><figure class="team__item">
+          <img class="team__img" src="./Assets/team/ida-holm.jpg" alt="Portrait of Ida Holm (stock placeholder)" width="600" height="800" loading="lazy" />
+          <figcaption class="work__cap"><span>Ida Holm</span><span class="work__year">Founder</span></figcaption>
+        </figure></li>
+        <li><figure class="team__item">
+          <img class="team__img" src="./Assets/team/mads-vinther.jpg" alt="Portrait of Mads Vinther (stock placeholder)" width="600" height="800" loading="lazy" />
+          <figcaption class="work__cap"><span>Mads Vinther</span><span class="work__year">Founder</span></figcaption>
+        </figure></li>
+        <li><figure class="team__item">
+          <img class="team__img" src="./Assets/team/sofie-lund.jpg" alt="Portrait of Sofie Lund (stock placeholder)" width="600" height="800" loading="lazy" />
+          <figcaption class="work__cap"><span>Sofie Lund</span><span class="work__year">Architect</span></figcaption>
+        </figure></li>
+        <li><figure class="team__item">
+          <img class="team__img" src="./Assets/team/jonas-berg.jpg" alt="Portrait of Jonas Berg (stock placeholder)" width="600" height="800" loading="lazy" />
+          <figcaption class="work__cap"><span>Jonas Berg</span><span class="work__year">Interior designer</span></figcaption>
+        </figure></li>
+        <li><figure class="team__item">
+          <img class="team__img" src="./Assets/team/freja-dahl.jpg" alt="Portrait of Freja Dahl (stock placeholder)" width="600" height="800" loading="lazy" />
+          <figcaption class="work__cap"><span>Freja Dahl</span><span class="work__year">Architect</span></figcaption>
+        </figure></li>
+        <li><figure class="team__item">
+          <img class="team__img" src="./Assets/team/emil-krogh.jpg" alt="Portrait of Emil Krogh (stock placeholder)" width="600" height="800" loading="lazy" />
+          <figcaption class="work__cap"><span>Emil Krogh</span><span class="work__year">Project lead</span></figcaption>
+        </figure></li>
+      </ul>
+    </section>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
