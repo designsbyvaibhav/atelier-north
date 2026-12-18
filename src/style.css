@@ -14,7 +14,7 @@
   --fs-body: 0.9375rem;                            /* 15px */
 
   --gutter: clamp(1.25rem, 2.5vw, 2.5rem);
-  --menu-h: 62vh;
+  --menu-h: round(62vh, 1px);  /* whole pixels: a fractional edge drew a faint line under the menu on retina screens */
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
   --dur: 0.9s;
   --btn: #FDFCF8;          /* header + menu icon colour; main.js sets it to suit the background */
@@ -23,7 +23,7 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }  /* no width jump when scrolling locks */
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; overscroll-behavior-y: none; }  /* stable: no width jump when scrolling locks; none: no rubber-band past the footer */
 /* Lock scrolling while the menu is open. On body, not html: body's overflow then propagates to the viewport,
    whereas overflow on html would turn body (overflow-x: hidden) into the scroller and break the sticky hero. */
 .menu-open body { overflow: hidden; }
@@ -103,8 +103,8 @@ h2 { font-family: var(--font); font-size: var(--fs-sub); }
 .intro { position: relative; z-index: 2; background: var(--white); height: calc(350vh + var(--work-scroll, 0px)); }  /* --work-scroll: px of horizontal travel, set in JS */
 /* Stage and text overlap by sharing one grid cell. Not a negative margin: that lets a sticky element
    stay stuck one screen past its section's end, so the section scrolled away before its content. */
-.intro, .studio { display: grid; grid-template: 100% / 100%; }
-.intro > *, .studio > * { grid-area: 1 / 1; align-self: start; min-width: 0; }
+.intro, .studio, .shift { display: grid; grid-template: 100% / 100%; }
+.intro > *, .studio > *, .shift > * { grid-area: 1 / 1; align-self: start; min-width: 0; }
 /* sticky, not a GSAP pin: pins break inside the transformed .page when the menu opens */
 .intro__stage {
   position: sticky;
@@ -202,6 +202,7 @@ h2 { font-family: var(--font); font-size: var(--fs-sub); }
 .studio {
   grid-template-rows: auto;
   position: relative;
+  z-index: 1;  /* below the intro (2), above .shift (0), which it reveals */
   margin-top: -100vh;
   margin-top: -100svh;  /* first screen tucked under the intro's last screen */
   background: var(--black);
@@ -227,13 +228,14 @@ h2 { font-family: var(--font); font-size: var(--fs-sub); }
   max-width: 18ch;
   padding: 0 var(--gutter);
 }
-/* 200svh top: 100 hidden under the intro + 100 so image 1 enters from below once the reveal is done */
+/* 200svh top: 100 hidden under the intro + 100 so image 1 enters from below once the reveal is done.
+   200svh bottom: 100 so the last portrait leaves + 100 for the pixel wave onto .shift (main.js) */
 .team {
   display: grid;
   grid-template-columns: 1fr 1fr;
   row-gap: 30vh;
-  padding: 200vh calc(var(--gutter) + 40px) 100vh;
-  padding: 200svh calc(var(--gutter) + 40px) 100svh;
+  padding: 200vh calc(var(--gutter) + 40px) 200vh;
+  padding: 200svh calc(var(--gutter) + 40px) 200svh;
 }
 .team li:nth-child(odd) { justify-self: start; }
 .team li:nth-child(even) { justify-self: end; margin-top: 25vh; }
@@ -276,6 +278,260 @@ h2 { font-family: var(--font); font-size: var(--fs-sub); }
 .team__item:hover .team__px span,
 .team__item:hover .team__px span::after { opacity: 1; }
 
+/* ---------- Shift: white page under the studio's last two screens; the studio's black pixels away (bottom to top) to reveal it,
+   then the service cards rise past the centred line ---------- */
+.shift {
+  position: relative;
+  z-index: 0;
+  margin-top: -200vh;
+  margin-top: -200svh;  /* exactly under the studio's last two screens */
+  grid-template-rows: auto;  /* height comes from .services, so the sticky line holds until the last card has passed */
+  --card-h: min(32vw, 70vh);  /* service image height (width follows at 3:2); here so the padding below can use it */
+  /* the room below the frame: when the last hairline reaches the frame's top, the trust section is just below the screen */
+  padding-bottom: calc((100vh - var(--card-h)) / 2);
+  padding-bottom: calc((100svh - var(--card-h)) / 2);
+  background: var(--white);
+  color: var(--black);
+}
+.shift__stage {
+  /* same layout as .studio__stage, so the new line sits exactly where the old one was */
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+}
+
+/* 200svh top: under the studio's last two screens, so card 1 enters from below as the wave finishes.
+   No bottom spacer: the list ends at row 4's bottom, so the frame lets go (and the section scrolls away) exactly as
+   the last hairline reaches the top of the frame.
+   One 3-column grid for all cards (each .service-card is display: contents). All images share row 1's centre cell
+   (the frame) and stick there together, with this list as their containing block; text fills one row per card.
+   main.js wipes each next image in below its row's hairline as the line rises across the frame. */
+.services {
+  position: relative;
+  z-index: 1;  /* cards pass over the line */
+  container-type: inline-size;  /* 100cqw = grid width, for the row hairline */
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr calc(var(--card-h) * 1.5) 1fr;
+  grid-auto-rows: minmax(var(--card-h), auto);  /* every row frame-tall, so the lines come one frame apart */
+  row-gap: var(--gutter);
+  padding: 200vh var(--gutter) 0;
+  padding: 200svh var(--gutter) 0;
+}
+
+/* ---------- Service card: name (left) | image in the shared centre frame | approach copy (right), a hairline above ---------- */
+.service-card { display: contents; }
+.service-card__name,
+.service-card__body {
+  padding: 1.25rem 1.5rem calc(var(--gutter) * 2) 0;
+}
+.service-card__name {
+  grid-column: 1;
+  position: relative;
+  font-family: var(--font-heading);
+  font-size: var(--statement-size);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+/* One hairline across the whole row, drawn from the name so it scrolls with the text
+   (a border per cell broke: the image's part stuck with the image, the copy column ended short) */
+.service-card__name::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100cqw;  /* the full grid width (.services is the size container) */
+  border-top: 1px solid color-mix(in srgb, var(--black) 15%, transparent);
+}
+.service-card__num {
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  vertical-align: super;
+  margin-left: 0.3em;
+  letter-spacing: 0;
+}
+.service-card__img {
+  grid-area: 1 / 2;  /* every image in the same frame cell */
+  position: sticky;
+  top: calc((100vh - var(--card-h)) / 2);
+  top: calc((100svh - var(--card-h)) / 2);  /* sticks centred */
+  width: 100%;
+  height: var(--card-h);
+  object-fit: cover;
+  display: block;
+  background: color-mix(in srgb, var(--white) 86%, var(--black));  /* shows while loading */
+}
+.service-card__body {
+  grid-column: 3;
+  padding: 1.25rem 0 calc(var(--gutter) * 2) 1.5rem;
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  max-width: 30ch;
+  justify-self: end;
+  width: 100%;
+}
+
+/* During the wave (main.js) the black sits on the sticky stage, which is clipped into tiles; only the stage is on screen then */
+.studio.is-shifting { background: transparent; }
+.studio.is-shifting .studio__stage { background: var(--black); }
+
+/* Wave flash tiles, inside the studio's sticky stage so its clip trims them too (built in main.js) */
+.studio__px {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(var(--rows), 1fr) / repeat(var(--cols), 1fr);
+}
+.studio__px span {
+  /* the "pixel" step: a white tile flashes just before its studio tile is cut away */
+  background: var(--white);
+  opacity: calc(clamp(0, (var(--p, 0) - var(--t)) * 1000, 1) * (1 - clamp(0, (var(--p, 0) - var(--t) - 0.04) * 1000, 1)));
+}
+.studio__px span.is-accent { background: var(--accent); }
+
+/* ---------- Trust: centred line and sub-line, then four figures under a drifting photo reel ---------- */
+.trust {
+  --drop: clamp(36px, 5vw, 72px);                 /* how far the 2nd and 4th columns sit lower */
+  position: relative;
+  background: var(--white);
+  color: var(--black);
+  height: 100vh;
+  height: 100svh;                                 /* exactly one screen: the photos take whatever height is left */
+  z-index: 1;                                     /* slides off over the footer */
+  padding: calc(var(--gutter) * 2.5) var(--gutter) calc(var(--gutter) * 1.5);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  gap: calc(var(--gutter) * 2 + 1.5rem);         /* + room for the captions above the photos */
+  overflow: clip;                                 /* photos leave through the section's edges */
+}
+.trust__head { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+.trust__line {
+  font-family: var(--font-heading);
+  font-size: var(--statement-size);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.trust__sub { color: color-mix(in srgb, var(--black) 62%, transparent); }
+.trust__body {
+  position: relative;
+  width: 100%;
+  container-type: size;                           /* 100cqh = the body's height (the section's 1fr row) */
+  /* photo height = body minus the drop, the 20px gap and one figure (border + padding + number + label) */
+  --ph-max: calc(100cqh - var(--drop) - 20px - 1px - 1.25rem - var(--fs-heading) - 0.75rem - var(--fs-body) * 1.4);
+  /* 4:3 at full column width (100cqw = body width), shorter only if the screen has no room for that */
+  --ph: min(var(--ph-max), (100cqw - 3 * var(--gutter)) / 4 * 0.75);
+}
+.trust__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gutter);
+  align-items: start;
+}
+.trust__stats div {
+  display: flex;
+  flex-direction: column-reverse;  /* number above its label; dt stays first in the markup for screen readers */
+  border-top: 1px solid color-mix(in srgb, var(--black) 15%, transparent);
+  padding-top: 1.25rem;
+  margin-top: calc(var(--ph) + 20px);  /* room for the photo above */
+}
+.trust__stats div:nth-child(even) { margin-top: calc(var(--ph) + 20px + var(--drop)); }
+.trust__stats dd {
+  font-family: var(--font-heading);
+  font-size: var(--fs-heading);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.trust__stats dt {
+  margin-top: 0.75rem;
+  font-size: var(--fs-body);
+}
+/* Each photo is one column wide. --s is its slot (-1 = gone left, 0-3 = columns, 4 = waiting right), --d is 1 when it sits low. */
+.trust__reel { position: absolute; inset: 0 0 auto 0; }
+.trust__reel li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc((100% - 3 * var(--gutter)) / 4);
+  transform: translate(calc(var(--s, 4) * (100% + var(--gutter))), calc(var(--d, 0) * var(--drop)));
+  transition: transform 1.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.trust__reel li.is-wrap { transition: none; }  /* jumping from the left edge back to the right, unseen */
+.trust__reel figcaption {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  padding-bottom: 0.5rem;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--black) 62%, transparent);
+}
+.trust__reel img {
+  display: block;
+  width: 100%;  /* as wide as the figure's line */
+  height: var(--ph);
+  object-fit: cover;
+  background: #e9e7e1;
+}
+
+/* ---------- Footer: tucked under the trust section (like the studio under the intro); centred stack over a dark B&W photo ---------- */
+.footer {
+  position: relative;
+  z-index: 0;
+  margin-top: -100vh;
+  margin-top: -100svh;  /* first screen under the trust section */
+  background: var(--black);
+  color: var(--white);
+}
+/* the scroll the stage stays stuck for while trust slides off (a spacer, not padding: sticky can't move into padding) */
+.footer::after { content: ""; display: block; height: 100vh; height: 100svh; }
+.footer__stage {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--gutter) * 3) var(--gutter);
+  text-align: center;
+  line-height: 1.6;
+  isolation: isolate;
+  overflow: hidden;
+}
+/* photo + black tint (::before), both behind the text */
+.footer__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  filter: grayscale(1) contrast(1.25) brightness(0.7);
+}
+.footer__stage::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(16 16 16 / 0.5); }
+.footer__mark {
+  font-family: var(--font-heading);
+  font-size: var(--fs-heading);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.footer__mark span { color: var(--accent); }
+.footer__nav { display: grid; gap: 6px; margin-top: 4rem; }
+.footer__address { margin-top: 3.5rem; }
+.footer__contact { margin-top: 1.5rem; }
+.footer__social { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 2rem; margin-top: 2.75rem; }
+.footer__link { color: inherit; text-decoration: none; transition: color 0.25s; }
+.footer__link:hover { color: var(--accent); }
+
 /* ---------- Menu ---------- */
 .menu {
   position: fixed;
@@ -284,7 +540,8 @@ h2 { font-family: var(--font); font-size: var(--fs-sub); }
   z-index: 5;
   background: var(--black);
   color: var(--white);
-  transform: translateY(-100%);
+  box-shadow: 0 1px 0 var(--black);  /* covers any sub-pixel seam at the bottom edge, in the menu's own colour */
+  transform: translateY(calc(-100% - 1px));  /* - 1px: keeps that 1px strip off-screen while closed */
   transition: transform var(--dur) var(--ease);
   will-change: transform;
   overflow-y: auto;
@@ -327,11 +584,12 @@ h2 { font-family: var(--font); font-size: var(--fs-sub); }
 .menu a:hover { color: var(--accent); }
 
 /* Over a black section (.on-dark, set in main.js): white header + icon; the menu inverts (white panel, black type, white frame) */
-.on-dark .header,
-.on-dark .menu-btn { color: var(--white); }
-.on-dark body { background: var(--white); }
-.on-dark .menu { background: var(--white); color: var(--black); }
-.menu-open.on-dark .menu-btn { color: var(--black); }
+/* .is-footer: the same, over the black footer (its own class so the two triggers never undo each other) */
+:is(.on-dark, .is-footer) .header,
+:is(.on-dark, .is-footer) .menu-btn { color: var(--white); }
+:is(.on-dark, .is-footer) body { background: var(--white); }
+:is(.on-dark, .is-footer) .menu { background: var(--white); color: var(--black); box-shadow: 0 1px 0 var(--white); }
+.menu-open:is(.on-dark, .is-footer) .menu-btn { color: var(--black); }
 
 /* ---------- Menu button: three lines morph into a cross ---------- */
 .menu-btn {
@@ -362,7 +620,14 @@ h2 { font-family: var(--font); font-size: var(--fs-sub); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 760px) {
-  :root { --menu-h: 100svh; }
+  :root { --menu-h: 100svh; --statement-size: 1.75rem; }  /* 40px pushed "Copenhagen" past the right edge of the hero statement */
+  .statement { left: var(--gutter); }  /* aligned to the logo; main.js slides "we" here too */
+  /* The always-on page layer is too tall for phone GPUs: they draw it in tiles while scrolling, and a fast fling
+     outran the drawing (half-drawn footer, black patches). Phones get the layer only while the menu is in use (main.js). */
+  .page { will-change: auto; backface-visibility: visible; }
+  .menu-busy .page { will-change: transform; backface-visibility: hidden; }
+  /* with the address bar hidden the screen is taller than 100svh: a 100svh stage left a black band under the footer */
+  .footer__stage { min-height: 100lvh; }
   .header { grid-template-columns: 1fr auto; }
   .header__left { display: none; }
   .logo { justify-self: start; letter-spacing: 0.26em; }
@@ -371,9 +636,31 @@ h2 { font-family: var(--font); font-size: var(--fs-sub); }
   /* the extra 40px side padding pushed the right-hand team cards off narrow screens */
   .team { padding-inline: var(--gutter); }
   .team__item { width: 44vw; }
+  .trust__stats { grid-template-columns: 1fr 1fr; row-gap: calc(var(--gutter) * 2); }
+  /* Phone reel: its own band above the 2 x 2 figures, two photos wide; the same script drifts them through slots 0-1 */
+  .trust { height: auto; padding: clamp(120px, 16vw, 240px) var(--gutter); }  /* too narrow to fit one screen */
+  .trust__body { display: flex; flex-direction: column; container-type: normal; }
+  .trust__reel img { height: auto; aspect-ratio: 4 / 3; }
+  .trust__reel {
+    order: -1;
+    position: relative;
+    height: calc((100vw - 3 * var(--gutter)) * 3 / 8 + var(--drop));  /* one 4:3 photo of a half column, plus the drop */
+    margin-bottom: calc(var(--gutter) * 2);
+  }
+  .trust__reel li { width: calc((100% - var(--gutter)) / 2); }
+  .trust__stats div, .trust__stats div:nth-child(even) { margin-top: 0; }
+  /* Services: the 3-column row overflowed phones (page widened to ~520px). Stack name / image / copy; each card is a
+     white block that slides over the centred line. --card-h = the image height, so main.js's "Services" scroll target still fits. */
+  .shift { --card-h: calc((100vw - 2 * var(--gutter)) / 1.5); }
+  .services { grid-template-columns: 1fr; grid-auto-rows: auto; row-gap: 0; }
+  .service-card { display: block; background: var(--white); }
+  .service-card__name { padding-right: 0; }
+  .service-card__img { position: static; clip-path: none !important; }  /* !important beats the desktop wipe's inline clip */
+  .service-card__body { max-width: none; padding: 1.25rem 0 calc(var(--gutter) * 3); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .team__px span, .team__px span::after { transition-delay: 0s; }  /* plain switch to colour, no wave */
   .page, .menu, .menu-btn, .menu-btn span, .header { transition: none; }
+  .trust__reel li { transition: none; }
 }

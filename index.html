@@ -19,13 +19,12 @@
         <li><a href="#projects">Projects</a></li>
         <li><a href="#studio">Studio</a></li>
         <li><a href="#services">Services</a></li>
-        <li><a href="#journal">Journal</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
       <div class="menu__info">
         <address>Atelier North ApS, Strandgade 27<br />1401 Copenhagen K, Denmark</address>
         <p><a href="mailto:studio@ateliernorth.dk">studio@ateliernorth.dk</a><br /><a href="tel:+4512345678">+45 12 34 56 78</a></p>
-        <p><a href="#">Instagram</a> · <a href="#">LinkedIn</a></p>
+        <p><a href="#">Instagram</a> · <a href="#">LinkedIn</a> · <a href="#">Pinterest</a></p>
       </div>
     </div>
   </nav>
@@ -108,6 +107,84 @@
         </figure></li>
       </ul>
     </section>
+
+    <!-- Starts under the studio's last two screens; revealed as the studio's black is pixel-clipped away (main.js).
+         The line then stays centred while the service cards pass over it. -->
+    <section class="shift" aria-labelledby="shift-line">
+      <div class="shift__stage">
+        <h2 id="shift-line" class="studio__line">We shape what could be.</h2>
+      </div>
+      <!-- Service cards: rows of name | image | copy rise over the centred line. Each image sticks in the centre and the
+           next row's image slides up over it. Component: .service-card (style.css "Service card"). -->
+      <ul id="services" class="services" aria-label="Services">
+        <li class="service-card">
+          <h3 class="service-card__name">Residential<span class="service-card__num">01</span></h3>
+          <img class="service-card__img" src="./Assets/projects/strandvejen-house.webp" alt="Timber-clad family house with a deep roof overhang (stock placeholder)" loading="lazy" />
+          <p class="service-card__body">Private houses, apartments, summer houses and extensions. Designed around how a household actually lives.</p>
+        </li>
+        <li class="service-card">
+          <h3 class="service-card__name">Cultural<span class="service-card__num">02</span></h3>
+          <img class="service-card__img" src="./Assets/projects/ribe-art-hall.webp" alt="Angular white art hall with a glazed entrance (stock placeholder)" loading="lazy" />
+          <p class="service-card__body">Galleries, libraries and halls for gathering. Spaces that let the work and the people take the stage.</p>
+        </li>
+        <li class="service-card">
+          <h3 class="service-card__name">Hospitality<span class="service-card__num">03</span></h3>
+          <img class="service-card__img" src="./Assets/projects/hotel-havn.webp" alt="Hotel room with timber floors and tall windows onto trees (stock placeholder)" loading="lazy" />
+          <p class="service-card__body">Hotels, restaurants and places to stay a little longer. Calm, tactile, and made for repeat visits.</p>
+        </li>
+        <li class="service-card">
+          <h3 class="service-card__name">Adaptive reuse<span class="service-card__num">04</span></h3>
+          <img class="service-card__img" src="./Assets/projects/kalkvaerket.webp" alt="Former industrial hall converted into an open studio (stock placeholder)" loading="lazy" />
+          <p class="service-card__body">Old buildings, new purpose. We keep what works, repair what we can, and add only what is needed.</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Trust figures: scrolls in normally after services. Numbers are [placeholders]: replace with real facts before launch. -->
+    <section class="trust" aria-labelledby="trust-line">
+      <div class="trust__head">
+        <h2 id="trust-line" class="trust__line">A decade of quiet, lasting work.</h2>
+        <p class="trust__sub">Each figure is held by a building that earned it.</p>
+      </div>
+      <div class="trust__body">
+        <dl class="trust__stats">
+          <div><dt>Projects completed</dt><dd>60+</dd></div>
+          <div><dt>Clients served</dt><dd>45</dd></div>
+          <div><dt>Years in practice</dt><dd>10</dd></div>
+          <div><dt>Design awards</dt><dd>12</dd></div>
+        </dl>
+        <!-- Reel: six photos drift right to left through the four columns (main.js "Trust reel"). Slots are set by script. -->
+        <ul class="trust__reel">
+          <li><figure><figcaption>Strandvejen House</figcaption><img src="./Assets/projects/strandvejen-house.webp" alt="Timber-clad family house with a deep roof overhang (stock placeholder)" loading="lazy" /></figure></li>
+          <li><figure><figcaption>Hotel Havn</figcaption><img src="./Assets/projects/hotel-havn.webp" alt="Sunlit hotel room with a timber floor (stock placeholder)" loading="lazy" /></figure></li>
+          <li><figure><figcaption>Møn Summer House</figcaption><img src="./Assets/projects/mon-summer-house.webp" alt="White rendered house against a blue sky (stock placeholder)" loading="lazy" /></figure></li>
+          <li><figure><figcaption>Ribe Art Hall</figcaption><img src="./Assets/projects/ribe-art-hall.webp" alt="Angular tiled art hall seen from below (stock placeholder)" loading="lazy" /></figure></li>
+          <li><figure><figcaption>Kalkværket</figcaption><img src="./Assets/projects/kalkvaerket.webp" alt="Former industrial hall converted into an open studio (stock placeholder)" loading="lazy" /></figure></li>
+          <li><figure><figcaption>Atelier North</figcaption><img src="./Assets/hero.webp" alt="Two-storey timber house under a large tree at dusk" loading="lazy" /></figure></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Footer: sits under the trust section's screen (negative margin); its sticky stage holds still while trust slides off.
+         Centred stack over a black-and-white photo (variant H). Contact details match the menu panel. -->
+    <footer class="footer">
+      <div class="footer__stage">
+        <img class="footer__photo" src="./Assets/projects/strandvejen-house.webp" alt="" loading="lazy" />
+        <p class="footer__mark">atelier north<span>.</span></p>
+        <nav class="footer__nav" aria-label="Footer">
+          <a class="footer__link" href="#projects">projects</a>
+          <a class="footer__link" href="#studio">studio</a>
+          <a class="footer__link" href="#services">services</a>
+        </nav>
+        <address class="footer__address">Strandgade 27,<br />1401 Copenhagen K,<br />Denmark</address>
+        <p class="footer__contact"><a class="footer__link" href="tel:+4512345678">+45 12 34 56 78</a><br /><a class="footer__link" href="mailto:studio@ateliernorth.dk">studio@ateliernorth.dk</a></p>
+        <div id="contact" class="footer__social">  <!-- the menu's Contact link scrolls to the page end (main.js) -->
+          <a class="footer__link" href="#">instagram</a>
+          <a class="footer__link" href="#">linkedin</a>
+          <a class="footer__link" href="#">pinterest</a>
+        </div>
+      </div>
+    </footer>
   </div>
 
   <script type="module" src="/src/main.js"></script>

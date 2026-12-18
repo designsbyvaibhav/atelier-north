@@ -8,6 +8,8 @@ const btn = document.querySelector('.menu-btn');
 
 function setMenu(open) {
   if (open) root.style.setProperty('--scroll-y', `${scrollY}px`); // .page shrinks around this point
+  if (open) root.classList.add('menu-busy'); // phones: .page becomes a GPU layer only while the menu is in use (style.css)
+  else if (matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.remove('menu-busy'); // no transition, so no transitionend
   root.classList.toggle('menu-open', open);
   btn.setAttribute('aria-expanded', String(open));
   btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
@@ -16,6 +18,9 @@ function setMenu(open) {
   else btn.focus({ preventScroll: true });
 }
 
+document.querySelector('.page').addEventListener('transitionend', (e) => {
+  if (e.target === e.currentTarget && e.propertyName === 'transform' && !root.classList.contains('menu-open')) root.classList.remove('menu-busy');
+});
 btn.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
 menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
 document.addEventListener('keydown', (e) => {
@@ -36,6 +41,7 @@ statement.innerHTML = statement.textContent.trim().split(/\s+/)
   .map((w, i) => `<span class="w${i === 0 ? ' w--ghost' : ''}">${w}</span>`).join(' ');
 const words = statement.querySelectorAll('.w:not(.w--ghost)');
 
+const phone = matchMedia('(max-width: 760px)');
 const fontSize = (el) => parseFloat(getComputedStyle(el).fontSize);
 const work = document.querySelector('.work');
 let travel = 0; // scroll distance before the text locks
@@ -71,7 +77,8 @@ gsap.timeline({
   .to('.hero__media', { autoAlpha: 0 }, 0)
   .to('.hero__title .fade', { opacity: 0, duration: 0.8 }, 0)
   .to(root, { '--btn': BLACK }, 0)
-  .to(we, { color: BLACK, scale: () => fontSize(statement) / fontSize(we), duration: 0.5 }, 0.5);
+  // phones: "we" also slides left to the logo's edge, where the statement starts (style.css)
+  .to(we, { color: BLACK, scale: () => fontSize(statement) / fontSize(we), x: () => (phone.matches ? -we.offsetLeft + we.parentElement.offsetLeft : 0), duration: 0.5 }, 0.5);
 
 // 3: once locked, a short hold, then the statement appears after "we"
 gsap.timeline({
@@ -94,9 +101,15 @@ const workOutTween = gsap.fromTo(textBox, { x: 0 }, { x: () => -workOut, ease: '
 
 // 5: over the black studio (from when the intro uncovers the header): white header + icon, inverted menu
 ScrollTrigger.create({
-  trigger: '.intro', start: 'bottom top+=40', endTrigger: '.studio', end: 'bottom top+=40',
+  trigger: '.intro', start: 'bottom top+=40', endTrigger: '.studio', end: 'bottom 105%', // as the wave clears the top row
   // a class, not --btn: the scrubbed hero timeline also writes --btn and, finishing late after a fast scroll, overwrote it
   onToggle: (s) => root.classList.toggle('on-dark', s.isActive),
+});
+
+// 5b: over the black footer (from when the trust section has slid off the header) to the end of the page
+ScrollTrigger.create({
+  trigger: '.trust', start: 'bottom top+=40', endTrigger: '.footer', end: 'bottom top',
+  onToggle: (s) => root.classList.toggle('is-footer', s.isActive),
 });
 
 /* ---------- Team hover: pixelated colour wave (CSS does the reveal; this builds the tiles) ---------- */
@@ -131,6 +144,66 @@ document.querySelectorAll('.team__item').forEach((fig) => {
   else img.addEventListener('load', paintAverages, { once: true });
 });
 
+/* ---------- Shift: the studio's black (on its sticky stage during the wave) pixels away bottom to top (scrubbed), revealing .shift underneath ---------- */
+{
+  const studio = document.querySelector('.studio');
+  const stage = studio.querySelector('.studio__stage');
+  const ROWS = 20, COLS = Math.round(ROWS * innerWidth / innerHeight); // ~square tiles
+  const HOLD = 0.04; // how long a tile shows its white "pixel" before the studio tile is cut away
+  // bottom rows first, plus jitter for a ragged front (like the hover wave)
+  const T = Array.from({ length: ROWS * COLS }, (_, i) => (ROWS - 1 - Math.floor(i / COLS)) * 0.8 / ROWS + Math.random() * 0.15);
+  console.assert(Math.max(...T) + HOLD < 1.05, 'shift wave must finish inside the tween');
+
+  const px = document.createElement('div');
+  px.className = 'studio__px';
+  px.setAttribute('aria-hidden', 'true');
+  px.style.cssText = `--cols:${COLS};--rows:${ROWS}`;
+  px.append(...T.map((t) => Object.assign(document.createElement('span'), { style: `--t:${t.toFixed(3)}`, className: Math.random() < 0.1 ? 'is-accent' : '' }))); // ~10% flash orange
+  stage.append(px);
+
+  // Keep the stage only where a tile's time has not come yet: one path of rectangles.
+  // On the stage, not the studio: the stage is sticky (still) during the wave, so the clip never has to
+  // chase the scroll (it lagged a frame and showed white at the top when scrolling up).
+  const clipStudio = (p) => {
+    studio.classList.toggle('is-shifting', p > 0); // the black moves from the studio onto the stage
+    const W = stage.offsetWidth, H = stage.offsetHeight;
+    const x = (c) => Math.round((c * W) / COLS), y = (r) => Math.round((r * H) / ROWS); // shared, rounded edges: no hairlines
+    let d = '', kept = 0;
+    T.forEach((t, i) => {
+      if (p >= t + HOLD) return;
+      const c = i % COLS, r = Math.floor(i / COLS);
+      d += `M${x(c)} ${y(r)}H${x(c + 1)}V${y(r + 1)}H${x(c)}Z`;
+      kept++;
+    });
+    stage.style.clipPath = kept === T.length ? 'none' : kept ? `path('${d}')` : 'inset(50%)';
+  };
+
+  // from when the last portrait has left (studio bottom one screen below) until the held stage would leave
+  gsap.fromTo(stage, { '--p': 0 }, {
+    '--p': 1.05, ease: 'none',
+    onUpdate: () => clipStudio(parseFloat(gsap.getProperty(stage, '--p'))),
+    scrollTrigger: { trigger: '.studio', start: 'bottom 200%', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
+  });
+}
+
+/* ---------- Services: one centred frame; each next image is revealed below its row's hairline as the line crosses it ---------- */
+let card2In; // card 2's reveal: its start is where the "Services" link scrolls to
+document.querySelectorAll('.service-card').forEach((card, i) => {
+  if (!i) return; // image 1 fills the frame from the start
+  const img = card.querySelector('.service-card__img');
+  const top = () => parseFloat(getComputedStyle(img).top); // the frame's stuck top
+  const tween = gsap.fromTo(img, { clipPath: 'inset(100% 0% 0% 0%)' }, {
+    clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
+    scrollTrigger: {
+      trigger: card.querySelector('.service-card__name'), // its ::before is the hairline
+      start: () => `top ${top() + img.offsetHeight}px`,   // line enters the frame's bottom edge
+      end: () => `top ${top()}px`,                         // line reaches the frame's top edge
+      scrub: true, invalidateOnRefresh: true,              // no smoothing: the seam must sit on the line
+    },
+  });
+  if (i === 1) card2In = tween.scrollTrigger;
+});
+
 /* ---------- In-page navigation ---------- */
 const page = document.querySelector('.page');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -147,20 +220,30 @@ function afterMenuClose(fn) {
 }
 
 // "Projects": close the menu, then scroll to where the text attaches to image 1
-menu.querySelector('a[href="#projects"]').addEventListener('click', (e) => {
-  e.preventDefault(); // the bubbling menu handler closes the menu
-  afterMenuClose(() => smoothTo(workOutTween.scrollTrigger.start));
+// Menu and footer links. In the menu, the bubbling menu handler closes the menu first.
+const onLinks = (href, fn) => document.querySelectorAll(`a[href="${href}"]`).forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  afterMenuClose(fn);
+}));
+onLinks('#projects', () => smoothTo(workOutTween.scrollTrigger.start));
+onLinks('#top', () => smoothTo(0));
+// "Services": card 1 in the frame, card 2's line just reaching the frame's bottom edge (about to come in)
+// Phones stack the cards (style.css), so there: card 1's hairline just below the header
+onLinks('#services', () => {
+  if (!phone.matches) return smoothTo(card2In.start);
+  const name = document.querySelector('.service-card__name');
+  smoothTo(name.getBoundingClientRect().top + scrollY - document.querySelector('.header').offsetHeight);
 });
+// "Contact": the footer, fully revealed at the very end of the page. Not the native jump: #contact sits in the footer's
+// sticky stage, and scrolling the browser to it shifted the stage and left white below the footer.
+onLinks('#contact', () => smoothTo(document.documentElement.scrollHeight - innerHeight));
 
 // "Studio": close the menu, then scroll so the first two portraits (staggered 25vh) are centred below the header
-menu.querySelector('a[href="#studio"]').addEventListener('click', (e) => {
-  e.preventDefault();
-  afterMenuClose(() => {
-    const [a, b] = document.querySelectorAll('.team__item');
-    const top = a.getBoundingClientRect().top, bottom = b.getBoundingClientRect().bottom;
-    const header = document.querySelector('.header').offsetHeight;
-    smoothTo(top + scrollY - header - Math.max(0, (innerHeight - header - (bottom - top)) / 2));
-  });
+onLinks('#studio', () => {
+  const [a, b] = document.querySelectorAll('.team__item');
+  const top = a.getBoundingClientRect().top, bottom = b.getBoundingClientRect().bottom;
+  const header = document.querySelector('.header').offsetHeight;
+  smoothTo(top + scrollY - header - Math.max(0, (innerHeight - header - (bottom - top)) / 2));
 });
 
 // Logo: on the hero (photo still showing) reload the page; anywhere else scroll back to the top
@@ -174,3 +257,24 @@ document.querySelector('.logo').addEventListener('click', (e) => {
   });
   if (root.classList.contains('menu-open')) setMenu(false);
 });
+
+// ---------- Trust reel: every 3s each photo moves one column left; the leftmost leaves and re-enters from the right ----------
+{
+  const items = [...document.querySelectorAll('.trust__reel li')];
+  const n = items.length;
+  let off = 0, timer;
+  const place = () => items.forEach((li, k) => {
+    const s = (((k - off) % n) + n) % n;   // 0-3 columns, 4 waiting right, 5 just left
+    const slot = s === n - 1 ? -1 : Math.min(s, 4);
+    li.classList.toggle('is-wrap', s === 4);
+    li.style.setProperty('--s', slot);
+    li.style.setProperty('--d', Math.abs(slot) % 2);
+  });
+  const sync = () => {
+    clearInterval(timer);
+    if (!reduceMotion.matches) timer = setInterval(() => { off++; place(); }, 3000);
+  };
+  place();
+  sync();
+  reduceMotion.addEventListener('change', sync);
+}
